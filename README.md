@@ -5,6 +5,8 @@ it fills in; the number above the map goes up. Click it again and it does not.
 
 ![Omamap's panel: 18 of 195 countries visited, a progress rail, how many are left to go, and the map with those countries filled in](preview.png)
 
+![Clicking the globe opens the map; clicked countries fill in and the count goes up, then the map zooms in on Europe](preview.gif)
+
 ## Install
 
 ```sh
@@ -91,7 +93,8 @@ Earth GeoJSON, which is committed, checksummed, and only ever handed to
 
 At runtime it needs Omarchy and nothing else. **No network access and no
 privileged commands** — the borders ship inside the plugin, so it never opens a
-socket. It writes one file, its own `state.json`, and reads two: your theme's
+socket. It writes only its own `state.json` (and `state.json.bad`, if it had to put an
+unreadable one aside), and reads two other files: your theme's
 `colors.toml` and `theme.name`, so the map can match the theme and follow it when
 you switch.
 
