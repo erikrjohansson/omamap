@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "Model.js" as Model
 import "Palette.js" as Palette
@@ -35,7 +36,7 @@ Panel {
 
   // Guarded so the widget renders before the bar is injected (the bar-widget
   // contract instantiates it bare).
-  readonly property color contentForeground: bar ? bar.foreground : Color.foreground
+  readonly property color contentForeground: bar ? bar.foreground : Commons.Color.foreground
   readonly property string contentFontFamily: bar ? bar.fontFamily : Style.font.family
 
   readonly property int mapWidth: Style.space(560)
@@ -44,7 +45,7 @@ Panel {
   //
   // What it is with nothing chosen: the same token every selected thing in the
   // shell uses, so an untouched Omamap matches the panel it sits beside.
-  readonly property color themeFill: Style.selectedStateColor(root.contentForeground, Color.accent)
+  readonly property color themeFill: Style.selectedStateColor(root.contentForeground, Commons.Color.accent)
   readonly property color mapFill: (root.state && root.state.mapColor) ? root.state.mapColor : root.themeFill
 
   // The theme's whole palette, which Omarchy's Color singleton does not carry —
@@ -90,18 +91,18 @@ Panel {
   // If colors.toml cannot be read, the four roles Color does expose are still a
   // palette — a thin one, but better than a picker with one swatch in it.
   readonly property var roleSwatches: [
-    { key: "accent", name: "Accent", hex: Palette.hex(Color.accent) },
-    { key: "foreground", name: "Foreground", hex: Palette.hex(Color.foreground) },
-    { key: "muted", name: "Muted", hex: Palette.hex(Color.muted) },
-    { key: "urgent", name: "Urgent", hex: Palette.hex(Color.urgent) }
+    { key: "accent", name: "Accent", hex: Palette.hex(Commons.Color.accent) },
+    { key: "foreground", name: "Foreground", hex: Palette.hex(Commons.Color.foreground) },
+    { key: "muted", name: "Muted", hex: Palette.hex(Commons.Color.muted) },
+    { key: "urgent", name: "Urgent", hex: Palette.hex(Commons.Color.urgent) }
   ]
 
   // Filtered against the surface the map is actually drawn on, because a
   // country filled in the theme's own background colour is a country you have
   // marked and cannot see.
   readonly property var swatches: {
-    var offered = Palette.choices(root.themePaletteText, Color.popups.background)
-    return offered.length > 0 ? offered : Palette.filter(root.roleSwatches, Color.popups.background)
+    var offered = Palette.choices(root.themePaletteText, Commons.Color.popups.background)
+    return offered.length > 0 ? offered : Palette.filter(root.roleSwatches, Commons.Color.popups.background)
   }
 
   // The theme's own colour leads, and picking it stores nothing — that is what
@@ -450,7 +451,7 @@ Panel {
             // Hover stays on the theme rather than following the chosen colour:
             // a hover tint in the fill colour would read as "already visited",
             // which is the one thing it must not say.
-            hoverColor: Style.hoverFillFor(root.contentForeground, Color.accent)
+            hoverColor: Style.hoverFillFor(root.contentForeground, Commons.Color.accent)
             dotColor: Qt.rgba(root.contentForeground.r, root.contentForeground.g, root.contentForeground.b, 0.55)
 
             readonly property color fill: root.mapFill
@@ -481,7 +482,7 @@ Panel {
             // hard to see and hard to aim at. Enough of the popup's own surface
             // to lift the controls off the map, and no more — over open ocean
             // it is invisible, which is the point.
-            color: Qt.rgba(Color.popups.background.r, Color.popups.background.g, Color.popups.background.b, 0.85)
+            color: Qt.rgba(Commons.Color.popups.background.r, Commons.Color.popups.background.g, Commons.Color.popups.background.b, 0.85)
           }
 
           Row {
@@ -555,15 +556,15 @@ Panel {
               id: tooltip
               width: tooltipText.implicitWidth + Style.spacing.controlPaddingX * 2
               height: tooltipText.implicitHeight + Style.spacing.controlPaddingY * 2
-              color: Color.tooltip.background
-              borderSpec: Border.surfaceSpec("tooltip", "border", Color.tooltip.border, Style.normalBorderWidth)
+              color: Commons.Color.tooltip.background
+              borderSpec: Border.surfaceSpec("tooltip", "border", Commons.Color.tooltip.border, Style.normalBorderWidth)
               radius: Style.cornerRadius
 
               Text {
                 id: tooltipText
                 anchors.centerIn: parent
                 text: Model.label(map.hovered)
-                color: Color.tooltip.text
+                color: Commons.Color.tooltip.text
                 font.family: root.contentFontFamily
                 font.pixelSize: Style.font.bodySmall
               }
@@ -614,7 +615,7 @@ Panel {
           foreground: root.contentForeground
           // The shell's urgent mode for this button: destructive actions go red
           // under the pointer, the same way forget-network and unpair-device do.
-          hoverColor: Color.urgent
+          hoverColor: Commons.Color.urgent
           fontFamily: root.contentFontFamily
           enabled: root.stats.countries + root.stats.territories > 0
           opacity: enabled ? 1 : 0.35
@@ -644,8 +645,8 @@ Panel {
         width: picker.contentWidth + picker.contentLeftInset + picker.contentRightInset
         height: swatchGrid.height + Style.space(8) + swatchName.implicitHeight
           + picker.contentTopInset + picker.contentBottomInset
-        color: Color.popups.background
-        borderSpec: Border.surfaceSpec("popups", "border", Color.popups.border, Style.normalBorderWidth)
+        color: Commons.Color.popups.background
+        borderSpec: Border.surfaceSpec("popups", "border", Commons.Color.popups.border, Style.normalBorderWidth)
         radius: Style.cornerRadius
         padding: Style.space(10)
 
@@ -726,7 +727,7 @@ Panel {
         opened: root.resetConfirmOpen
         message: root.resetMessage
         confirmText: "Clear"
-        background: Color.popups.background
+        background: Commons.Color.popups.background
         foreground: root.contentForeground
         // The bar's foreground can be overridden away from the theme's
         // (`omarchy-bar-text-color`), and the dialog's default selection fill

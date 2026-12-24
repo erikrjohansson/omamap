@@ -53,6 +53,9 @@ Readable, diffable, and yours to back up:
 }
 ```
 
+If a hand edit leaves the file unreadable, the map keeps what it has. The next
+change saves a new file and keeps the unreadable one as `state.json.bad`.
+
 ## How the map was made
 
 The projection is Equal Earth, which is equal-area: a country's size on screen is
@@ -72,14 +75,14 @@ countries present, total land area within 2% of 134 million km², the nine large
 countries coming out as the nine largest countries, and a handful of countries
 spanning four orders of magnitude landing within 12% of their published areas.
 
-Some thirty countries come out too small to click at world zoom, and three —
-Vatican City, Monaco and Tuvalu — are smaller than a single pixel at any zoom the
-map goes to. Those draw as dots, which turn back into real outlines as you zoom
-past them, so every one of the 195 is clickable without zooming at all.
+Around fifty to sixty countries come out too small to click at world zoom, and
+three — Vatican City, Monaco and Tuvalu — are smaller than a single pixel at any
+zoom the map goes to. Those draw as dots, and most turn into real outlines as you
+zoom in, so every one of the 195 is clickable without zooming at all.
 
 ## Dependencies
 
-**None.** No `package.json`, no `npm install`, no libraries. The GeoJSON walk, the
+**None.** No third-party libraries, and nothing to install besides the plugin. The GeoJSON walk, the
 Equal Earth projection, the Visvalingam simplifier, the point-in-polygon hit
 testing, the contrast filter behind the colour picker and the tests are all code
 in this repository. The one file that came from anywhere else is that Natural

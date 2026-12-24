@@ -18,6 +18,9 @@ Item {
   // on it actually re-evaluate.
   property var visited: ({})
   property bool loaded: false
+  // The saved file is there but cannot be read as a map. What is in memory
+  // stays, and the file is copied aside before anything is saved over it.
+  property bool damaged: false
 
   // The colour visited countries are filled in. "" means follow the theme,
   // which is what almost everyone will leave it as — storing the empty string
@@ -76,30 +79,33 @@ Item {
   // ---- Persistence.
 
   function loadState(text) {
+    // A click is waiting to be saved: this is an older file than the map.
+    if (loaded && saveTimer.running) return
     var parsed = null
-    if (text && text.length) {
-      try {
-        parsed = JSON.parse(text)
-      } catch (e) {
-        // A corrupt file is not worth losing the session over, and it is not
-        // worth silently overwriting either — leave it alone and start empty.
-        // The next toggle rewrites it.
-        parsed = null
-      }
+    try { parsed = JSON.parse(text) } catch (e) { /* handled below */ }
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)
+        || (parsed.visited !== undefined && !Array.isArray(parsed.visited))) {
+      // Half-finished hand edit, a stray comma, a truncated file. Keep the map
+      // as it is; fixing the file brings its contents back.
+      damaged = true
+      loaded = true
+      return
     }
+    damaged = false
     // Unknown codes are dropped on the way in, so a map that no longer has a
     // country cannot leave an uncountable entry in the score. Model.toSet does
     // that filtering.
-    visited = parsed && parsed.visited ? Model.toSet(parsed.visited) : ({})
+    visited = parsed.visited ? Model.toSet(parsed.visited) : ({})
     // Same treatment for the colour: anything that is not a hex triple is
     // dropped on the way in rather than handed to QML, which would rather
     // print a warning and paint black.
-    mapColor = parsed ? Palette.normalize(parsed.color) : ""
+    mapColor = Palette.normalize(parsed.color)
     loaded = true
   }
 
   function flushState() {
-    if (!loaded) return
+    if (!loaded || keepDamaged.running) return
+    if (damaged) { keepDamaged.running = true; return }
     // Built in this order so `color` lands above the long list of codes, where
     // a person opening the file can see it.
     var payload = { version: 1 }
@@ -115,6 +121,22 @@ Item {
     onExited: stateFile.reload()
   }
 
+  // Numbered, so an earlier copy is never replaced. Nothing is saved unless
+  // the copy was made.
+  Process {
+    id: keepDamaged
+    command: ["cp", "--backup=numbered", "--", root.statePath, root.statePath + ".bad"]
+    running: false
+    onExited: function(code) {
+      if (code !== 0) {
+        console.warn("omamap: could not copy the unreadable state.json aside, so nothing was saved")
+        return
+      }
+      root.damaged = false
+      root.flushState()
+    }
+  }
+
   FileView {
     id: stateFile
     path: root.statePath
@@ -123,7 +145,9 @@ Item {
     printErrors: false
     onFileChanged: reload()
     onLoaded: root.loadState(text())
-    onLoadFailed: root.loadState("")
+    // No file is simply a new map. One that is there but cannot be opened is
+    // treated like a damaged one.
+    onLoadFailed: function(error) { root.loadState(error === FileViewError.FileNotFound ? "{}" : "") }
   }
 
   // Clicking across a dozen countries in a few seconds should be one write, not
